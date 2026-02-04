@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Carte Interactive des PNJ - Quêtes et Catégories</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ==================== Légende ==================== -->
+<div id="legend">
+  <div id="search-container">
+    <input type="text" id="search-input" placeholder="Rechercher un PNJ, Donjon ou Mob...">
+    <button id="lock-positions">Verrouiller Positions</button>
+    <button id="export-positions">Exporter positions</button>
+  </div>
+
+  <!-- Quêtes principales -->
+  <div class="legend-category">
+    <h2 class="category-header">Quête Principale ❗</h2>
+    <div class="category-items" style="display:none;"></div>
+  </div>
+
+  <!-- Quêtes secondaires -->
+  <div class="legend-category">
+    <h2 class="category-header">Quêtes Secondaires 🟠</h2>
+    <div class="category-items" id="legend-list" style="display:none;"></div>
+  </div>
+
+  <!-- Donjons -->
+  <div class="legend-category">
+    <h2 class="category-header">Donjon 🔴</h2>
+    <div class="category-items" id="legend-donjons" style="display:none;"></div>
+  </div>
+
+  <!-- Métiers -->
+  <div class="legend-category">
+    <h2 class="category-header">Métiers 👨‍🌾</h2>
+    <div class="category-items" style="display:none;">
+      <div class="legend-subcategory">
+        <h3 class="subcategory-header">Pêcheur 🎣</h3>
+        <div class="subcategory-items" style="display:none;">
+          <div class="legend-item">Position pêche 🐟</div>
+          <div class="legend-item">Farm 🌾</div>
+          <div class="legend-item">Position Allium 🌸</div>
+        </div>
+      </div>
+      <div class="legend-subcategory">
+        <h3 class="subcategory-header">Bûcheron 🌲</h3>
+        <div class="subcategory-items" style="display:none;">
+          <div class="legend-item">Position Bois de Chêne 🌳</div>
+          <div class="legend-item">Position Bois de Bouleau 🌲</div>
+        </div>
+      </div>
+      <div class="legend-subcategory">
+        <h3 class="subcategory-header">Forgeron ⚒️</h3>
+        <div class="subcategory-items" style="display:none;">
+          <div class="legend-item">Position de tous les forgerons 🔨</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobs -->
+  <div class="legend-category">
+    <h2 class="category-header">Mobs 👾</h2>
+    <div class="category-items" id="legend-mobs" style="display:none;"></div>
+  </div>
+
+  <!-- Logo guilde -->
+  <div id="guild-logo"></div>
+</div>
+
+<!-- ==================== Carte ==================== -->
+<div id="map-container">
+  <div id="map"></div>
+</div>
+
+<!-- Tooltip -->
+<div id="tooltip" class="tooltip"></div>
+
+<!-- ==================== Scripts ==================== -->
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+/* ==================== Légende JS ==================== */
+
+// Toggle catégories (y compris Mobs)
+document.querySelectorAll('.category-header').forEach(header => {
+  header.addEventListener('click', () => {
+    const items = header.nextElementSibling;
+    if (!items) return;
+    items.style.display = (items.style.display === 'none' || getComputedStyle(items).display === 'none') ? 'block' : 'none';
+  });
+});
+
+// ==================== Quêtes secondaires ====================
+const questSecondaryContainer = document.getElementById('legend-list');
+if (typeof npcs !== 'undefined' && Array.isArray(npcs)) {
+  npcs.forEach(npc => {
+    const item = document.createElement('div');
+    item.classList.add('legend-item');
+    item.textContent = npc.name;
+    questSecondaryContainer.appendChild(item);
+
+    item.addEventListener('click', e => {
+      e.stopPropagation();
+      centerOnNPC(npc);
+      selectNPC(npc);
+      setTimeout(() => showTooltip(npc), 50);
+    });
+
+    npc.legendEl = item;
+
+    // Création du blip sur la carte (verrouillé)
+    const el = document.createElement('div');
+    el.classList.add('npc');
+    el.style.left = npc.x + 'px';
+    el.style.top = npc.z + 'px';
+    el.style.cursor = 'default'; // verrouillage
+    el.style.position = 'absolute';
+    el.style.userSelect = 'none';
+    map.appendChild(el);
+    npc.element = el;
+
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      centerOnNPC(npc);
+      selectNPC(npc);
+      setTimeout(() => showTooltip(npc), 50);
+    });
+  });
+}
+
+// ==================== Donjons ====================
+const donjonContainer = document.getElementById('legend-donjons');
+if (typeof donjons !== 'undefined' && Array.isArray(donjons)) {
+  donjons.forEach(d => {
+    const item = document.createElement('div');
+    item.classList.add('legend-item');
+    item.textContent = `${d.name} ${emojiMapDonjon[d.name] || ""}`;
+    donjonContainer.appendChild(item);
+
+    item.addEventListener('click', e => {
+      e.stopPropagation();
+      centerOnNPC(d);
+      selectNPC(d);
+      setTimeout(() => showTooltip(d), 50);
+    });
+
+    d.legendEl = item;
+
+    // Blip sur la carte (verrouillé)
+    const el = document.createElement('div');
+    el.classList.add('npc', 'donjon');
+    el.style.left = d.x + 'px';
+    el.style.top = d.z + 'px';
+    el.style.cursor = 'default'; // verrouillage
+    el.style.position = 'absolute';
+    el.style.userSelect = 'none';
+    el.textContent = emojiMapDonjon[d.name] || "🔴";
+    map.appendChild(el);
+    d.element = el;
+
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      centerOnNPC(d);
+      selectNPC(d);
+      setTimeout(() => showTooltip(d), 50);
+    });
+  });
+}
+
+// ==================== Mobs ====================
+const mobsContainer = document.getElementById('legend-mobs');
+if (typeof mobs !== 'undefined' && Array.isArray(mobs)) {
+  mobs.forEach(m => {
+    const item = document.createElement('div');
+    item.classList.add('legend-item');
+    item.textContent = `${m.name} ${m.emoji || ""}`;
+    mobsContainer.appendChild(item);
+
+    item.addEventListener('click', e => {
+      e.stopPropagation();
+      centerOnNPC(m);
+      selectNPC(m);
+      setTimeout(() => showTooltip(m), 50);
+    });
+
+    m.legendEl = item;
+
+    // Blip sur la carte (verrouillé)
+    const el = document.createElement('div');
+    el.classList.add('npc', 'mob');
+    el.style.left = m.x + 'px';
+    el.style.top = m.z + 'px';
+    el.style.cursor = 'default'; // verrouillage
+    el.style.position = 'absolute';
+    el.style.userSelect = 'none';
+    el.textContent = m.emoji || "👾";
+    map.appendChild(el);
+    m.element = el;
+
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      centerOnNPC(m);
+      selectNPC(m);
+      setTimeout(() => showTooltip(m), 50);
+    });
+  });
+}
+
+// ==================== Recherche ====================
+const searchInput = document.getElementById('search-input');
+if (searchInput) {
+  searchInput.addEventListener('input', () => {
+    const search = searchInput.value.toLowerCase().trim();
+    if (!search) return;
+
+    const foundNpc = (Array.isArray(npcs) && npcs.find(n => n.name.toLowerCase() === search));
+    const foundDonjon = (Array.isArray(donjons) && donjons.find(d => d.name.toLowerCase() === search));
+    const foundMob = (Array.isArray(mobs) && mobs.find(m => m.name.toLowerCase() === search));
+
+    const obj = foundNpc || foundDonjon || foundMob;
+    if (obj) {
+      centerOnNPC(obj);
+      selectNPC(obj);
+      setTimeout(() => showTooltip(obj), 50);
+    }
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+const npcs = [
+  {name: 'Varn', x: 615.5, z: 1305.5, reward: '146 XP, 250 Or', demand: '4 Fourrures de Loup + 2 Eclats de Bois Magique + 1 Os de Squelette Supérieur'},
+  {name: 'Milla', x: 661.5, z: 1271.75, reward: '438 XP, 2500 Or', demand: '15 Fragments de Feuilles + 2 Mycélium Magique'},
+  {name: 'Inari', x: 521, z: 1445.5, reward: '438 XP, 2500 Or', demand: 'Full armure Ika'},
+  {name: 'Orin', x: 517.5, z: 1449.25, reward: '291 XP, 300 Or', demand: '5 Minerais de Fer + 5 Corde d\'Arc Sylvestre'},
+  {name: 'Rikyu', x: 456.5, z: 1313.75, reward: 'QUETE NON AFFICHER', demand: '25 Fragments de Feuilles + 8 Fleur d\'Allium'},
+  {name: 'Bunta', x: 449.75, z: 1318.75, reward: '293 XP, 500 Or', demand: '5 Eclats Bois Magique + 5 Poussière d\'Os + 3 Noyau de Slime'},
+  {name: 'Meiko', x: 371.5, z: 1313.5, reward: '147 XP, 300 Or', demand: '5 Tissus d\'Araignée + 3 Cuir Usé'},
+  {name: 'Saria', x: 369.75, z: 1319.25, reward: '293 XP, 1000 Or', demand: '50 Gelées de Slime + 10 Minerais de Fer'},
+  {name: 'Tilda', x: 556.25, z: 1217.5, reward: '291 XP, 200 Or', demand: '1 Arc Courbé'},
+  {name: 'Lila', x: 558.25, z: 1212, reward: '292 XP, 150 Or', demand: '1 Coeur de Bois'},
+  {name: 'Genzo', x: 449.25, z: 1020, reward: '146 XP, 600 Or', demand: '6 Crocs de Loup + 2 Eclats de Bois Magique'},
+  {name: 'Bartok', x: 445.25, z: 1021.25, reward: '145 XP, 500 Or', demand: '25 Peaux de Sanglier + 25 Crocs de Loup'},
+  {name: 'Greta', x: 419.5, z: 1031.25, reward: '290 XP, 650 Or', demand: '15 Fleurs d\'Allium + 5 Fils d\'Araignée'},
+  {name: 'Soeur-Therra', x: 413.5, z: 1041, reward: '436 XP, 1500 Or', demand: '20 Gelées de Slime + 1 Essence de Gorbel'},
+  {name: 'Toban', x: 396, z: 1042.75, reward: '440 XP, 750 Or', demand: '5 Ecorces de Titan + 2 Mycélium Magique'},
+  {name: 'Rina', x: 439.25, z: 1067.75, reward: '145 XP, 250 Or', demand: '4 Fleurs d\'Allium + 2 Gelées de Slime'},
+  {name: 'Maya', x: 437.75, z: 1078.75, reward: '147 XP, 500 Or', demand: '8 Brindilles Enchanté + 2 Gelée de Slime'},
+  {name: 'Michelle', x: 943, z: 1113.75, reward: '146 XP, 150 Or', demand: '10 Fragments de Feuilles'},
+  {name: 'Martine', x: 952.25, z: 1117.25, reward: '145 XP, 120 Or', demand: '16 Epis Sauvage'},
+  {name: 'Elwyn', x: 938.5, z: 1123.5, reward: '146 XP, 600 Or', demand: '10 Ecorces Sylvestre + 10 Brindilles Enchantés + 3 Racines Ancestrales'},
+  {name: 'Louise', x: 946.25, z: 1120, reward: '146 XP, 100 Or', demand: '10 Lingots de Cuivre'},
+  {name: 'Phares', x: 949.75, z: 1126, reward: '147 XP, 150 Or', demand: '20 Bûches de Bois'},
+  {name: 'Saya', x: 128.5, z: 919.25, reward: '145 XP, 400 Or', demand: '4 Tissus Spectral + 3 Brindilles Enchantées'},
+  {name: 'Ayaka', x: 120.25, z: 913.25, reward: '434 XP, 750 Or', demand: '25 Pousses de Sylves + 5 Mycélium Magique'},
+  {name: 'Daiki', x: 104, z: 923.75, reward: '146 XP, 600 Or', demand: '4 Peaux de Sanglier + 2 Crocs Albal'},
+  {name: 'Jean', x: 973, z: 872, reward: '293 XP, 200 Or', demand: '40 Bûches de Chêne + 20 Minerais de Fer'},
+  {name: 'Corentin', x: 996.5, z: 877.75, reward: '145 XP, 200 Or', demand: '64 Bûches de Chêne'},
+  {name: 'Fira', x: 1027.25, z: 890.25, reward: '146 XP, 400 Or', demand: '1 Eclat Magique Glacial + 3 Poussières d\'Os'},
+  {name: 'Zebulgarath', x: 88.25, z: 745, reward: '439 XP, 1000 Or', demand: '3 Racines Ancestrales'},
+  {name: 'Juliette', x: 458.5, z: 585.25, reward: '147 XP, 300 Or', demand: '16 Bûches de Chêne + 16 Bûches de Bouleau'},
+  {name: 'Luc', x: 476.5, z: 550, reward: '105 XP, 24 Minerais de Fer', demand: '3 Pioches Félés'},
+  {name: 'Sam', x: 470, z: 596.75, reward: '145 XP, 820 Or', demand: 'Tuer 20 Araignées'},
+  {name: 'Monique', x: 456.75, z: 594.25, reward: '145 XP, 890 Or', demand: 'Tuer 10 Requins'},
+  {name: 'Yannis', x: 597.25, z: 233.75, reward: '146 XP, 300 Or', demand: '32 Bûches de bois'},
+  {name: 'Gilmar', x: 581, z: 219.25, reward: '292 XP, 1000 Or', demand: '10 Eclat Magique Glacial + 5 Fragments Cassé Violet'},
+  {name: 'Tomoko', x: 578.75, z: 227.75, reward: '294 XP, 1000 Or', demand: '20 Ecorce Sylvestre + 5 Racines Ancestrales'},
+  {name: 'Pierre', x: 600.5, z: 245.25, reward: '147 XP, 250 Or', demand: '20 Buches de Bois'},
+  {name: 'Roméo', x: 589.5, z: 232.25, reward: '291 XP, 600 Or', demand: '16 Peaux de Cerf des Montagnes'},
+  {name: 'Emilie', x: 588.75, z: 206, reward: '146 XP, 200 Or', demand: '20 Epis de Blé'},
+  {name: 'Gilbert', x: 500.5, z: 293.75, reward: '145 XP, 250 Or', demand: '15 Tissus Spectral'},
+  {name: 'Horace', x: 930.5, z: 564, reward: '141 XP, 450 Or', demand: '12 Cuirs Usé + 8 Peaux de Cerf des Montagnes'},
+  {name: 'Haruto', x: 551.75, z: 629.25, reward: '291 XP, 750 Or', demand: '30 Gelées de Slime + 25 Carapaces de Requin'},
+  {name: "Nacht", x: 476.33, z: 1220.33, reward: "0 XP, 0 Or, 1 pinceau magique", demand: "1 Coeur de Bois + 10 Pouces de Sylves"}
+];
+
+const donjons = [
+  {
+    name: "Mine de Geldorak",
+    x: 1309,
+    z: 1177,
+    description: "Craft clé : 15 écorces sylvestre + 4 coeur de bois + 1 mycélium magique"
+  },
+  {
+    name: "Labyrinthe des Déchus",
+    x: 700,
+    z: 705,
+    description: "Craft clé : 20 fragment de feuilles + 15 tissus maudit + 10 âme des ruines"
+  },
+  {
+    name: "Le Sanctuaire de Xal'Zirith",
+    x: 286,
+    z: 341,
+    description: "Craft clé : 20 tissus d'araignées + 25 fils d'araignées"
+  },
+  {
+    name: "Donjon Squelette",
+    x: 834,
+    z: 1345,
+    description: "Item nécessaire : 15 âme des ruines pour le TP"
+  }
+];
+
+
+const mobs = [
+  { name: "Sanglier", x: 556, z: 1054, emoji: "🐗" },
+  { name: "Loup", x: 750, z: 1173, emoji: "🐺" },
+  { name: "Plante", x: 1014, z: 1132, emoji: "🥀" },
+  { name: "Tréant", x: 415, z: 967, emoji: "🪵" },
+  { name: "Slime", x: 94, z: 969, emoji: "🦠" },
+  { name: "Squelette", x: 843, z: 1340, emoji: "💀" },
+  { name: "Bandit", x: 1207, z: 1152, emoji: "👀" },
+  { name: "Ika", x: 986, z: 1241, emoji: "🐢" },
+  { name: "Araignée", x: 363, z: 389, emoji: "🕷️" },
+  { name: "Cerf", x: 1264, z: 311, emoji: "🦌" },
+  { name: "Monstres des Montagnes", x: 1215, z: 592, emoji: "🧊" },
+  { name: "Poisson", x: 426, z: 607, emoji: "🐟" }
+];

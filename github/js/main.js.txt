@@ -1,0 +1,296 @@
+const map = document.getElementById('map');
+const tooltip = document.getElementById('tooltip');
+const container = document.getElementById('map-container');
+
+// Zoom et déplacement
+let scale = 1, originX = 0, originY = 0, startX, startY, isDragging = false;
+let selectedNPC = null;
+
+// Centrer sur un NPC, Donjon ou Mob
+function centerOnNPC(obj) {
+  const containerRect = container.getBoundingClientRect();
+  const targetScale = 2;
+
+  const npcX = ('x' in obj) ? obj.x : obj.left;
+  const npcY = ('z' in obj) ? obj.z : obj.top;
+
+  originX = containerRect.width / 2 - npcX * targetScale;
+  originY = containerRect.height / 2 - npcY * targetScale;
+  scale = targetScale;
+
+  map.style.transform = `translate(${originX}px, ${originY}px) scale(${scale})`;
+}
+
+// Surbrillance
+function selectNPC(obj) {
+  if (selectedNPC) {
+    selectedNPC.element.classList.remove('selected');
+    if (selectedNPC.legendEl) selectedNPC.legendEl.classList.remove('highlight');
+  }
+  selectedNPC = obj;
+  if (obj.element) obj.element.classList.add('selected');
+  if (obj.legendEl) obj.legendEl.classList.add('highlight');
+}
+
+// Tooltip
+function showTooltip(obj) {
+  const rect = obj.element.getBoundingClientRect();
+  const containerRect = map.getBoundingClientRect();
+
+  tooltip.style.display = 'block';
+
+  let left = rect.right + 8;
+  if (left + tooltip.offsetWidth > containerRect.right) {
+    left = rect.left - tooltip.offsetWidth - 8;
+  }
+
+  let top = rect.top;
+  if (top + tooltip.offsetHeight > containerRect.bottom) {
+    top = containerRect.bottom - tooltip.offsetHeight - 8;
+  }
+
+  tooltip.style.left = `${left}px`;
+  tooltip.style.top = `${top}px`;
+
+  tooltip.innerHTML = `
+    <h3>${obj.name}</h3>
+    ${obj.reward ? `<p><strong>Récompense :</strong> ${obj.reward}</p>` : ''}
+    ${obj.demand ? `<p><strong>Demande :</strong> ${obj.demand}</p>` : ''}
+    ${obj.description ? `<p>${obj.description}</p>` : ''}
+  `;
+}
+
+// Fermer tooltip si clic ailleurs
+document.addEventListener('click', () => {
+  tooltip.style.display = 'none';
+});
+
+// ==================== Génération PNJ ====================
+if (typeof npcs !== 'undefined' && Array.isArray(npcs)) {
+  npcs.forEach(npc => {
+    const el = document.createElement('div');
+    el.classList.add('npc');
+    el.style.position = 'absolute';
+    el.style.left = (npc.x || 0) + 'px';
+    el.style.top = (npc.z || 0) + 'px';
+    el.style.cursor = 'default'; // plus draggable
+    npc.element = el;
+    map.appendChild(el);
+
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      centerOnNPC(npc);
+      selectNPC(npc);
+      setTimeout(() => showTooltip(npc), 50);
+    });
+
+    const legendItem = document.createElement('div');
+    legendItem.classList.add('legend-item');
+    legendItem.textContent = npc.name;
+    npc.legendEl = legendItem;
+    const legendList = document.getElementById('legend-list');
+    if (legendList) legendList.appendChild(legendItem);
+
+    legendItem.addEventListener('click', e => {
+      e.stopPropagation();
+      centerOnNPC(npc);
+      selectNPC(npc);
+      setTimeout(() => showTooltip(npc), 50);
+    });
+  });
+}
+
+// ==================== Génération Donjons ====================
+const emojiMapDonjon = {
+  "Mine de Geldorak": "🐉",
+  "Labyrinthe des Déchus": "👹",
+  "Le Sanctuaire de Xal'Zirith": "🕷️",
+  "Donjon Squelette": "💀"
+};
+
+if (typeof donjons !== 'undefined' && Array.isArray(donjons)) {
+  donjons.forEach(d => {
+    const el = document.createElement('div');
+    el.classList.add('npc', 'donjon');
+    el.style.position = 'absolute';
+    el.style.left = (('left' in d) ? d.left : (d.x || 0)) + 'px';
+    el.style.top = (('top' in d) ? d.top : (d.z || 0)) + 'px';
+    el.style.cursor = 'default'; // plus draggable
+    el.textContent = emojiMapDonjon[d.name] || "🔴";
+    d.element = el;
+    map.appendChild(el);
+
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      centerOnNPC(d);
+      selectNPC(d);
+      setTimeout(() => showTooltip(d), 50);
+    });
+
+    const legendItem = document.createElement('div');
+    legendItem.classList.add('legend-item');
+    legendItem.textContent = `${d.name} ${emojiMapDonjon[d.name] || ""}`;
+    d.legendEl = legendItem;
+    const donjonCategory = document.querySelectorAll('.legend-category')[2];
+    if (donjonCategory) {
+      const items = donjonCategory.querySelector('.category-items');
+      if (items) items.appendChild(legendItem);
+    }
+
+    legendItem.addEventListener('click', e => {
+      e.stopPropagation();
+      centerOnNPC(d);
+      selectNPC(d);
+      setTimeout(() => showTooltip(d), 50);
+    });
+  });
+}
+
+// ==================== Génération Mobs ====================
+const emojiMapMob = {
+  "Sanglier": "🐗",
+  "Slime": "🦠",
+  "Loup": "🐺",
+  "Squelette": "💀",
+  "Bandit": "👀",
+  "Plante": "🥀",
+  "Tréant": "🪵",
+  "Araignée": "🕷️",
+  "Cerf": "🦌",
+  "Monstres des Montagnes": "🧊",
+  "Poisson": "🐟",
+  "Ika": "🐢"
+};
+
+if (typeof mobs !== 'undefined' && Array.isArray(mobs)) {
+  mobs.forEach(m => {
+    const el = document.createElement('div');
+    el.classList.add('npc', 'mob');
+    el.style.position = 'absolute';
+    el.style.left = (m.x || 0) + 'px';
+    el.style.top = (m.z || 0) + 'px';
+    el.style.cursor = 'default'; // plus draggable
+    el.textContent = m.emoji || emojiMapMob[m.name] || "👾";
+    m.element = el;
+    map.appendChild(el);
+
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      centerOnNPC(m);
+      selectNPC(m);
+      setTimeout(() => showTooltip(m), 50);
+    });
+
+    const legendItem = document.createElement('div');
+    legendItem.classList.add('legend-item');
+    legendItem.textContent = `${m.name} ${m.emoji || ""}`;
+    m.legendEl = legendItem;
+    const mobsCategory = document.getElementById('legend-mobs');
+    if (mobsCategory) mobsCategory.appendChild(legendItem);
+
+    legendItem.addEventListener('click', e => {
+      e.stopPropagation();
+      centerOnNPC(m);
+      selectNPC(m);
+      setTimeout(() => showTooltip(m), 50);
+    });
+  });
+}
+
+// ==================== Lock & Export ====================
+function lockAllPositions() {
+  alert("Tous les éléments sont maintenant verrouillés !");
+}
+
+function exportPositions() {
+  const donjonPositions = (Array.isArray(donjons) ? donjons.map(d => ({
+    name: d.name,
+    x: parseFloat(d.element.style.left) || 0,
+    z: parseFloat(d.element.style.top) || 0
+  })) : []);
+
+  const mobPositions = (Array.isArray(mobs) ? mobs.map(m => ({
+    name: m.name,
+    x: parseFloat(m.element.style.left) || 0,
+    z: parseFloat(m.element.style.top) || 0
+  })) : []);
+
+  const npcPositions = (Array.isArray(npcs) ? npcs.map(n => ({
+    name: n.name,
+    x: parseFloat(n.element.style.left) || 0,
+    z: parseFloat(n.element.style.top) || 0
+  })) : []);
+
+  console.log("Positions Donjons:", JSON.stringify(donjonPositions, null, 2));
+  console.log("Positions Mobs:", JSON.stringify(mobPositions, null, 2));
+  console.log("Positions NPCs:", JSON.stringify(npcPositions, null, 2));
+  alert("Positions exportées dans la console !");
+}
+
+const lockBtn = document.getElementById('lock-positions');
+if (lockBtn) lockBtn.addEventListener('click', lockAllPositions);
+const exportBtn = document.getElementById('export-positions');
+if (exportBtn) exportBtn.addEventListener('click', exportPositions);
+
+// ==================== Zoom et Drag Carte ====================
+container.addEventListener('wheel', e => {
+  e.preventDefault();
+  const zoomFactor = 0.1;
+  const prevScale = scale;
+  scale += e.deltaY < 0 ? zoomFactor : -zoomFactor;
+  if (scale < 0.2) scale = 0.2;
+  if (scale > 3) scale = 3;
+
+  originX = e.clientX - ((e.clientX - originX) / prevScale) * scale;
+  originY = e.clientY - ((e.clientY - originY) / prevScale) * scale;
+  map.style.transform = `translate(${originX}px, ${originY}px) scale(${scale})`;
+});
+
+container.addEventListener('mousedown', e => {
+  if (e.target !== container && e.target !== map) return;
+  isDragging = true;
+  startX = e.clientX - originX;
+  startY = e.clientY - originY;
+  container.style.cursor = 'grabbing';
+});
+
+document.addEventListener('mouseup', () => {
+  isDragging = false;
+  container.style.cursor = 'grab';
+});
+
+document.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  originX = e.clientX - startX;
+  originY = e.clientY - startY;
+  map.style.transform = `translate(${originX}px, ${originY}px) scale(${scale})`;
+});
+
+// ==================== Recherche ====================
+const searchInput = document.getElementById('search-input');
+if (searchInput) {
+  searchInput.addEventListener('input', () => {
+    const search = searchInput.value.toLowerCase().trim();
+    if (!search) return;
+
+    const foundNpc = (Array.isArray(npcs) && npcs.find(n => n.name.toLowerCase() === search));
+    const foundDonjon = (Array.isArray(donjons) && donjons.find(d => d.name.toLowerCase() === search));
+    const foundMob = (Array.isArray(mobs) && mobs.find(m => m.name.toLowerCase() === search));
+
+    const obj = foundNpc || foundDonjon || foundMob;
+    if (obj) {
+      centerOnNPC(obj);
+      selectNPC(obj);
+      setTimeout(() => showTooltip(obj), 50);
+    }
+  });
+}
+
+// ==================== Toggle légende ====================
+document.querySelectorAll('.category-header').forEach(header => {
+  header.addEventListener('click', () => {
+    const items = header.nextElementSibling;
+    if (!items) return;
+    items.style.display = (items.style.display === 'none' || getComputedStyle(items).display === 'none') ? 'block' : 'none';
+  });
+});
